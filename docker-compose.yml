@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+
+  # Django app + Gunicorn
+  web:
+    image: ${DOCKER_IMAGE:-file-storage:latest}
+    build: .
+    env_file:
+      - .env                         # loads AWS keys, SECRET_KEY, etc.
+    volumes:
+      - sqlite_data:/app/db.sqlite3  # database persists across restarts
+    expose:
+      - "8000"                       # only internal — NGINX talks to this
+    restart: always
+
+  # NGINX as reverse proxy
+  # Sits in front of Django, handles incoming HTTP requests
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"                      # internet-facing
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - web
+    restart: always
+
+volumes:
+  sqlite_data:
