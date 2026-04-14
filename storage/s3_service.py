@@ -82,6 +82,8 @@ def generate_presigned_url(s3_key, expiry=None):
 
 def delete_file_from_s3(s3_key):
     """
+    Permanently deletes a file from S3.
+    """
     try:
         client = get_s3_client()
         client.delete_object(
@@ -93,13 +95,13 @@ def delete_file_from_s3(s3_key):
         return False, str(e)
     except Exception as e:
         return False, f"Unexpected error deleting from S3: {str(e)}"
-    except ClientError as e:
-        return False, str(e)
 
 
 def list_files_in_s3(prefix=''):
     """
     Lists all files in the S3 bucket under a given prefix (like a folder).
+    e.g. prefix='uploads/himanshu/' lists only that user's files.
+    """
     try:
         client = get_s3_client()
         response = client.list_objects_v2(
@@ -111,6 +113,4 @@ def list_files_in_s3(prefix=''):
     except (ClientError, ValueError) as e:
         return [], str(e)
     except Exception as e:
-        return [], f"Unexpected error listing S3 files: {str(e)}"e
-    except ClientError as e:
-        return [], str(e)
+        return [], f"Unexpected error listing S3 files: {str(e)}"
